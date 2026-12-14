@@ -1,0 +1,127 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.success-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #fff0e7, #f5d5d0);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.success-container {
+  width: 100%;
+  max-width: 550px;
+  padding: 50px 35px;
+  text-align: center;
+  background: #fffaf6;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(90, 20, 40, 0.15);
+}
+
+.success-icon {
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: #800d35;
+  color: white;
+  font-size: 50px;
+  font-weight: bold;
+}
+
+.success-container h1 {
+  color: #800d35;
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+.success-container h2 {
+  color: #800d35;
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.success-container h3 {
+  color: #5c1930;
+  font-size: 21px;
+  margin-bottom: 20px;
+}
+
+.success-container p {
+  color: #79515c;
+  font-size: 17px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+.success-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.success-buttons a {
+  padding: 13px 28px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.login-btn {
+  background: #800d35;
+  color: white;
+  border: 2px solid #800d35;
+}
+
+.login-btn:hover {
+  background: #a51d4d;
+}
+
+.home-btn {
+  color: #800d35;
+  background: transparent;
+  border: 2px solid #800d35;
+}
+
+.home-btn:hover {
+  background: #800d35;
+  color: white;
+}
+
+.thank-you {
+  margin-top: 30px;
+  color: #800d35;
+  font-size: 15px;
+  font-style: italic;
+}
+
+@media (max-width: 480px) {
+  .success-container {
+    padding: 35px 20px;
+  }
+
+  .success-container h1 {
+    font-size: 32px;
+  }
+
+  .success-container h2 {
+    font-size: 27px;
+  }
+
+  .success-container h3 {
+    font-size: 18px;
+  }
+}

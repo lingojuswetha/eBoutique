@@ -1,0 +1,159 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 15px;
+  background: linear-gradient(135deg, #fff0e7, #f5d5d0);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.register-container {
+  width: 100%;
+  max-width: 480px;
+  padding: 35px;
+  background: #fffaf6;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(90, 20, 40, 0.15);
+}
+
+.register-heading {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.register-heading h1 {
+  color: #800d35;
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.register-heading h2 {
+  color: #5c1930;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.register-heading p {
+  color: #79515c;
+  font-size: 15px;
+}
+
+.form-group {
+  margin-bottom: 17px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  color: #64142f;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d9aab8;
+  border-radius: 8px;
+  outline: none;
+  font-size: 15px;
+  background: #fff;
+}
+
+.form-group input:focus {
+  border-color: #800d35;
+  box-shadow: 0 0 5px rgba(128, 13, 53, 0.2);
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 25px;
+  background: #800d35;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover:not(:disabled) {
+  background: #a51d4d;
+}
+
+button:disabled {
+  background: #bd8799;
+  cursor: not-allowed;
+}
+
+.message {
+  text-align: center;
+  margin-top: 15px;
+  color: #287a38;
+  font-weight: bold;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 22px;
+  color: #5c1930;
+  font-size: 14px;
+}
+
+.login-link a,
+.home-link {
+  color: #900d3d;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.login-link a:hover,
+.home-link:hover {
+  text-decoration: underline;
+}
+
+.home-link {
+  display: block;
+  text-align: center;
+  margin-top: 18px;
+}
+
+@media (max-width: 480px) {
+  .register-container {
+    padding: 25px 20px;
+  }
+
+  .register-heading h1 {
+    font-size: 32px;
+  }
+
+  .register-heading h2 {
+    font-size: 22px;
+  }
+}
+.top-left-logo {
+  position: fixed;
+  top: 20px;
+  left: 30px;
+  font-size: 26px;
+  font-weight: bold;
+  color: #800d35;
+  text-decoration: none;
+  font-family: Georgia, 'Times New Roman', serif;
+  z-index: 100;
+}
+
+.top-left-logo:hover {
+  transform: scale(1.05);
+  transition: 0.2s;
+}

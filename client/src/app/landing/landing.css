@@ -1,0 +1,221 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.landing-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff0e7;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* Navigation bar */
+
+.navbar {
+  width: 100%;
+  min-height: 85px;
+  padding: 18px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff5ee;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  color: #800d35;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.nav-buttons a {
+  text-decoration: none;
+  padding: 12px 30px;
+  border-radius: 30px;
+  font-size: 17px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.login-btn {
+  color: #800d35;
+  border: 2px solid #800d35;
+  background: transparent;
+}
+
+.login-btn:hover {
+  background: #800d35;
+  color: white;
+}
+
+.register-btn {
+  color: white;
+  background: #800d35;
+  border: 2px solid #800d35;
+}
+
+.register-btn:hover {
+  background: #a51d4d;
+}
+
+/* Hero section */
+
+.hero {
+  flex: 1;
+  min-height: 620px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 60px 6%;
+
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(255, 240, 231, 0.02),
+      rgba(255, 240, 231, 0.12)
+    ),
+    url('/image/eboutique-landing-model.png');
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Text content */
+
+.hero-content {
+  width: 48%;
+  max-width: 650px;
+  text-align: center;
+  color: #800d35;
+}
+
+.hero-content h2 {
+  font-size: 38px;
+  font-style: italic;
+  margin-bottom: 5px;
+}
+
+.hero-content h1 {
+  font-size: clamp(55px, 6vw, 90px);
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.hero-content h3 {
+  font-size: 35px;
+  font-style: italic;
+  margin-bottom: 22px;
+}
+
+.hero-content p {
+  font-size: 19px;
+  line-height: 1.8;
+  margin-bottom: 32px;
+  color: #54202e;
+}
+
+/* Get Started button */
+
+.get-started-btn {
+  display: inline-block;
+  padding: 17px 42px;
+  background: #900d3d;
+  color: white;
+  text-decoration: none;
+  border-radius: 35px;
+  font-size: 21px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.get-started-btn:hover {
+  background: #b02050;
+  transform: translateY(-3px);
+}
+
+.get-started-btn span {
+  margin-left: 10px;
+}
+
+/* Footer */
+
+.footer {
+  width: 100%;
+  padding: 17px;
+  text-align: center;
+  background: #800d35;
+  color: white;
+  font-size: 17px;
+}
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+
+  .navbar {
+    padding: 15px 4%;
+  }
+
+  .logo {
+    font-size: 23px;
+  }
+
+  .nav-buttons {
+    gap: 8px;
+  }
+
+  .nav-buttons a {
+    padding: 9px 15px;
+    font-size: 14px;
+  }
+
+  .hero {
+    min-height: 650px;
+    justify-content: center;
+    background-position: 35% center;
+    padding: 40px 5%;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 500px;
+    padding: 25px;
+    background: rgba(255, 240, 231, 0.78);
+    border-radius: 15px;
+  }
+
+  .hero-content h2 {
+    font-size: 27px;
+  }
+
+  .hero-content h1 {
+    font-size: 52px;
+  }
+
+  .hero-content h3 {
+    font-size: 25px;
+  }
+
+  .hero-content p {
+    font-size: 16px;
+  }
+
+  .get-started-btn {
+    font-size: 17px;
+    padding: 14px 28px;
+  }
+
+  .footer {
+    font-size: 14px;
+  }
+}

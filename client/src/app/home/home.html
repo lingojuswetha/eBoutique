@@ -1,0 +1,184 @@
+<div class="home-layout">
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="logo-badge">👗</div>
+    </div>
+    <div class="header-center">
+      <h1>eBoutique Studio</h1>
+    </div>
+    <div class="header-right">
+      <button class="appt-trigger-btn" (click)="showAppointmentModal = true">📅 Book Appointment</button>
+      <span class="greeting">Hi, {{ firstName }} 👋</span>
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- APPOINTMENT MODAL POPUP (₹99 Fee + Cash / Online Payment) -->
+  <div class="modal-overlay" *ngIf="showAppointmentModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📅 Book Designer Appointment (₹99)</h3>
+        <button class="close-btn" (click)="showAppointmentModal = false">✕</button>
+      </div>
+
+      <div class="policy-box">
+        <p><strong>💡 Booking Fee: ₹99</strong></p>
+        <ul>
+          <li>If you confirm an order through this appointment, <strong>₹99 will be adjusted</strong> in your order bill.</li>
+          <li>If you do not place an order after the appointment, only <strong>₹49 will be refunded</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="modal-body">
+        <div class="control-group">
+          <label>Consultation Mode *</label>
+          <select [(ngModel)]="appointment.type">
+            <option value="In-Store Boutique Visit">🏪 In-Store Boutique Visit</option>
+            <option value="Video Call Styling">📹 Online Video Call Styling</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Preferred Date *</label>
+          <input type="date" [(ngModel)]="appointment.date" class="search-input">
+        </div>
+
+        <div class="control-group">
+          <label>Time Slot *</label>
+          <select [(ngModel)]="appointment.slot">
+            <option value="10:30 AM - 12:00 PM">10:30 AM - 12:00 PM</option>
+            <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+            <option value="05:00 PM - 07:00 PM">05:00 PM - 07:00 PM</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Notes (Dress / Occasion)</label>
+          <input type="text" [(ngModel)]="appointment.notes" placeholder="e.g. Bridal lehenga consultation" class="search-input">
+        </div>
+
+        <div class="control-group">
+          <label>Payment Mode for ₹99 Fee *</label>
+          <select [(ngModel)]="appointment.paymentMode">
+            <option value="Online Payment">💳 Online Payment (Pay ₹99 Now)</option>
+            <option value="Cash">💵 Cash (Pay ₹99 at Store)</option>
+          </select>
+        </div>
+
+        <button class="order-btn" (click)="proceedAppointmentBooking()">
+          {{ appointment.paymentMode === 'Online Payment' ? 'Proceed to Pay ₹99 →' : 'Confirm Appointment (Pay Cash) ✓' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN BODY -->
+  <div class="main-content">
+    <!-- LEFT SIDEBAR -->
+    <aside class="left-sidebar">
+      <h2 class="panel-title">Costumes & Customize</h2>
+
+      <div class="control-group">
+        <input type="text" [(ngModel)]="searchText" placeholder="Search dresses..." class="search-input">
+      </div>
+
+      <div class="control-group">
+        <label>Select Dress Type</label>
+        <select [(ngModel)]="selectedDress" (change)="onDressChange()">
+          <option value="">-- Choose Dress --</option>
+          <option *ngFor="let d of dressOptions" [value]="d">{{ d }}</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Select Cloth / Fabric</label>
+        <select [(ngModel)]="selectedCloth">
+          <option value="">-- Choose Cloth --</option>
+          <option *ngFor="let c of clothOptions" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Select Colour</label>
+        <select [(ngModel)]="selectedColour">
+          <option value="">-- Choose Colour --</option>
+          <option *ngFor="let col of colourOptions" [value]="col">{{ col }}</option>
+        </select>
+      </div>
+
+      <!-- DYNAMIC SIZE SECTION WITH SUB-HEADINGS -->
+      <div class="size-section" *ngIf="activeMeasurements.length > 0">
+        <h3>Size Measurements</h3>
+
+        <ng-container *ngFor="let field of activeMeasurements">
+          <h4 class="sub-measure-heading" *ngIf="field.section">{{ field.section }}</h4>
+
+          <div class="measurement-row">
+            <div class="guide-img-box">
+              <img [src]="field.iconUrl" [alt]="field.label">
+            </div>
+            <div class="measurement-input">
+              <label>{{ field.label }}</label>
+              <input
+                type="number"
+                step="0.01"
+                [(ngModel)]="measurements[field.key]"
+                [placeholder]="field.placeholder || '00'">
+            </div>
+          </div>
+        </ng-container>
+
+        <button class="order-btn" (click)="addCustomOrderToCart()">Add Custom Outfit to Cart 🛍️</button>
+      </div>
+    </aside>
+
+    <!-- RIGHT SHOWCASE PANEL (2 Dresses per row) -->
+    <section class="right-gallery">
+      <div class="gallery-header">
+        <h3>Trending Boutique Designs ({{ filteredDresses.length }})</h3>
+      </div>
+
+      <div class="dress-grid">
+        <div class="dress-card" *ngFor="let item of filteredDresses">
+          <div class="img-container">
+            <img [src]="item.image" [alt]="item.name">
+            <span class="tag">{{ item.fabric }}</span>
+            <button class="wish-heart-btn" (click)="addToWishlist(item)" title="Add to Wishlist">❤️</button>
+          </div>
+          <div class="card-info">
+            <h4>{{ item.name }}</h4>
+            <p class="meta">Type: {{ item.type }} | Color: {{ item.color }}</p>
+            <div class="card-bottom">
+              <span class="price">₹{{ item.price }}</span>
+              <div class="card-btns">
+                <button class="select-btn" (click)="quickSelectDress(item)">Customize</button>
+                <button class="bag-btn" (click)="addToCart(item)">🛍️ Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (Home, Wishlist, Orders, Cart) -->
+  <nav class="bottom-nav">
+    <a routerLink="/home" routerLinkActive="active-nav" class="nav-item">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </a>
+    <a routerLink="/wishlist" routerLinkActive="active-nav" class="nav-item">
+      <span class="nav-icon">❤️</span>
+      <span>Wishlist ({{ wishlistCount }})</span>
+    </a>
+    <a routerLink="/orders" routerLinkActive="active-nav" class="nav-item">
+      <span class="nav-icon">📦</span>
+      <span>Orders</span>
+    </a>
+    <a routerLink="/cart" routerLinkActive="active-nav" class="nav-item">
+      <span class="nav-icon">🛍️</span>
+      <span>Cart ({{ cartCount }})</span>
+    </a>
+  </nav>
+</div>

@@ -1,0 +1,33 @@
+<div class="sub-page">
+  <header class="top-header">
+    <div class="logo-badge">👗</div>
+    <h1>My Wishlist ❤️</h1>
+    <a routerLink="/home" class="back-btn">← Back to Studio</a>
+  </header>
+
+  <div class="content-box">
+    <p *ngIf="items.length === 0" class="empty-msg">Your wishlist is empty. Heart ❤️ your favorite designs on the Home page!</p>
+
+    <div class="grid-list" *ngIf="items.length > 0">
+      <div class="item-card" *ngFor="let item of items; let i = index">
+        <img [src]="item.image" [alt]="item.name">
+        <div class="details">
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.fabric }} | {{ item.color }}</p>
+          <p class="price">₹{{ item.price }}</p>
+          <div class="actions">
+            <button class="btn-primary" (click)="moveToCart(i)">Move to Cart 🛍️</button>
+            <button class="btn-remove" (click)="removeItem(i)">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a routerLink="/home" class="nav-item"><span>🏠</span><span>Home</span></a>
+    <a routerLink="/wishlist" class="nav-item active"><span>❤️</span><span>Wishlist</span></a>
+    <a routerLink="/orders" class="nav-item"><span>📦</span><span>Orders</span></a>
+    <a routerLink="/cart" class="nav-item"><span>🛍️</span><span>Cart</span></a>
+  </nav>
+</div>

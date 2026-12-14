@@ -1,0 +1,64 @@
+<div class="payment-page">
+  <a routerLink="/home" class="top-left-logo">👗 eBoutique</a>
+
+  <!-- PAYMENT SUCCESS SCREEN -->
+  <div class="payment-card success-view" *ngIf="paymentSuccess">
+    <div class="tick">✓</div>
+    <h2>Payment Successful & Order Placed!</h2>
+    <p>Order ID: <strong>{{ orderData?.orderId }}</strong></p>
+    <p>Amount Paid: <strong>₹{{ orderData?.total }}</strong></p>
+    <p class="redirect-note">Redirecting to My Orders & History...</p>
+  </div>
+
+  <!-- PAYMENT FORM -->
+  <div class="payment-card" *ngIf="!paymentSuccess && orderData">
+    <div class="pay-header">
+      <h1>eBoutique Secure Pay</h1>
+      <p>Order ID: {{ orderData.orderId }} | Payable: <strong>₹{{ orderData.total }}</strong></p>
+    </div>
+
+    <div class="method-tabs">
+      <button [class.active]="method === 'UPI'" (click)="method = 'UPI'">📱 UPI</button>
+      <button [class.active]="method === 'Card'" (click)="method = 'Card'">💳 Debit/Credit Card</button>
+      <button [class.active]="method === 'NetBanking'" (click)="method = 'NetBanking'">🏦 Net Banking</button>
+    </div>
+
+    <!-- UPI FORM -->
+    <div class="method-body" *ngIf="method === 'UPI'">
+      <label>Enter UPI ID (GPay / PhonePe / Paytm)</label>
+      <input type="text" [(ngModel)]="upiId" placeholder="example@okaxis">
+    </div>
+
+    <!-- CARD FORM -->
+    <div class="method-body" *ngIf="method === 'Card'">
+      <label>Card Number</label>
+      <input type="text" [(ngModel)]="cardNumber" maxlength="16" placeholder="1234 5678 9012 3456">
+      <div class="card-row">
+        <div>
+          <label>Expiry (MM/YY)</label>
+          <input type="text" [(ngModel)]="expiry" placeholder="08/29">
+        </div>
+        <div>
+          <label>CVV</label>
+          <input type="password" [(ngModel)]="cvv" maxlength="3" placeholder="123">
+        </div>
+      </div>
+    </div>
+
+    <!-- NET BANKING -->
+    <div class="method-body" *ngIf="method === 'NetBanking'">
+      <label>Select Your Bank</label>
+      <select [(ngModel)]="bankName">
+        <option value="SBI">State Bank of India (SBI)</option>
+        <option value="HDFC">HDFC Bank</option>
+        <option value="ICICI">ICICI Bank</option>
+        <option value="Axis">Axis Bank</option>
+      </select>
+    </div>
+
+    <p class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <button class="pay-btn" (click)="confirmPayment()">Pay ₹{{ orderData.total }} & Place Order</button>
+    <a routerLink="/cart" class="cancel-pay">← Cancel & Back to Cart</a>
+  </div>
+</div>
