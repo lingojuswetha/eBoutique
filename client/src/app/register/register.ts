@@ -1,8 +1,8 @@
-
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-register',
@@ -12,7 +12,6 @@ import { Router, RouterLink } from '@angular/router';
   styleUrl: './register.css'
 })
 export class Register {
-
   user = {
     fullName: '',
     email: '',
@@ -22,21 +21,43 @@ export class Register {
   };
 
   message = '';
+  isError = false;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private http: HttpClient) {}
 
- registerUser() {
+  registerUser() {
+    if (!this.user.fullName || !this.user.email || !this.user.password) {
+      this.isError = true;
+      this.message = 'Please fill in all required fields!';
+      return;
+    }
+
     if (this.user.password !== this.user.confirmPassword) {
+      this.isError = true;
       this.message = 'Passwords do not match!';
       return;
     }
 
-    localStorage.setItem('eboutiqueUser', JSON.stringify(this.user));
-    localStorage.setItem('currentUserName', this.user.fullName);
+    const payload = {
+      full_name: this.user.fullName,
+      email: this.user.email,
+      phone: this.user.phone,
+      password: this.user.password
+    };
 
-    this.message = 'Successfully Registered!';
-    setTimeout(() => {
-      this.router.navigate(['/home']);
-    }, 2000);
+    this.http.post<any>('http://127.0.0.1:5000/api/register', payload).subscribe({
+      next: (res) => {
+        this.isError = false;
+        this.message = res.message || 'Successfully Registered!';
+        localStorage.setItem('currentUserName', this.user.fullName);
+        setTimeout(() => {
+          this.router.navigate(['/login']);
+        }, 1500);
+      },
+      error: (err) => {
+        this.isError = true;
+        this.message = err.error?.error || 'Registration failed. Please try again.';
+      }
+    });
   }
 }

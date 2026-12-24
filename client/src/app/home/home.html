@@ -1,184 +1,371 @@
-<div class="home-layout">
-  <!-- TOP HEADER -->
-  <header class="top-header">
-    <div class="header-left">
-      <div class="logo-badge">👗</div>
+<div class="home-page">
+  <header class="top-bar">
+    <div class="brand">
+      <span class="logo">👗</span>
+      <span>eBoutique</span>
     </div>
-    <div class="header-center">
-      <h1>eBoutique Studio</h1>
-    </div>
-    <div class="header-right">
-      <button class="appt-trigger-btn" (click)="showAppointmentModal = true">📅 Book Appointment</button>
-      <span class="greeting">Hi, {{ firstName }} 👋</span>
+    <div class="top-actions">
+      <button class="mix-btn" [class.active]="studioMode === 'mixmatch'" (click)="studioMode = studioMode === 'mixmatch' ? 'browse' : 'mixmatch'">
+        {{ studioMode === 'mixmatch' ? '← Back to Catalog' : '✨ Mix & Match' }}
+      </button>
+      <button class="appt-trigger" (click)="showApptModal = true">📅 Appointment (₹99)</button>
+      <span class="greeting">Hi, {{ userName }}</span>
       <button class="logout-btn" (click)="logout()">Logout</button>
     </div>
   </header>
 
-  <!-- APPOINTMENT MODAL POPUP (₹99 Fee + Cash / Online Payment) -->
-  <div class="modal-overlay" *ngIf="showAppointmentModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>📅 Book Designer Appointment (₹99)</h3>
-        <button class="close-btn" (click)="showAppointmentModal = false">✕</button>
+  <div class="studio-grid">
+    <!-- LEFT PANEL -->
+    <aside class="custom-panel">
+      <h3>✂️ Customize Your Outfit</h3>
+
+      <label>1. Dress Type:</label>
+      <select [(ngModel)]="selectedDress" (ngModelChange)="onDressTypeChange()" class="input-box">
+        <option *ngFor="let d of dressTypes" [value]="d">{{ d }}</option>
+      </select>
+
+      <label>2. Cloth / Fabric:</label>
+      <select [(ngModel)]="selectedFabric" class="input-box">
+        <option *ngFor="let f of fabricList" [value]="f">
+          {{ f }} — ₹{{ fabricRates[f] }} / meter
+        </option>
+      </select>
+
+      <label>3. Colour:</label>
+      <select [(ngModel)]="selectedColor" class="input-box">
+        <option *ngFor="let c of colors" [value]="c">{{ c }}</option>
+      </select>
+
+     <label>4. Size & Measurements:</label>
+      <div class="size-toggle">
+        <button [class.active]="sizeMode === 'standard'" (click)="sizeMode = 'standard'">Fixed Size</button>
+        <button [class.active]="sizeMode === 'custom'" (click)="sizeMode = 'custom'">Custom Inches</button>
       </div>
 
-      <div class="policy-box">
-        <p><strong>💡 Booking Fee: ₹99</strong></p>
-        <ul>
-          <li>If you confirm an order through this appointment, <strong>₹99 will be adjusted</strong> in your order bill.</li>
-          <li>If you do not place an order after the appointment, only <strong>₹49 will be refunded</strong>.</li>
-        </ul>
-      </div>
-
-      <div class="modal-body">
-        <div class="control-group">
-          <label>Consultation Mode *</label>
-          <select [(ngModel)]="appointment.type">
-            <option value="In-Store Boutique Visit">🏪 In-Store Boutique Visit</option>
-            <option value="Video Call Styling">📹 Online Video Call Styling</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label>Preferred Date *</label>
-          <input type="date" [(ngModel)]="appointment.date" class="search-input">
-        </div>
-
-        <div class="control-group">
-          <label>Time Slot *</label>
-          <select [(ngModel)]="appointment.slot">
-            <option value="10:30 AM - 12:00 PM">10:30 AM - 12:00 PM</option>
-            <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
-            <option value="05:00 PM - 07:00 PM">05:00 PM - 07:00 PM</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label>Notes (Dress / Occasion)</label>
-          <input type="text" [(ngModel)]="appointment.notes" placeholder="e.g. Bridal lehenga consultation" class="search-input">
-        </div>
-
-        <div class="control-group">
-          <label>Payment Mode for ₹99 Fee *</label>
-          <select [(ngModel)]="appointment.paymentMode">
-            <option value="Online Payment">💳 Online Payment (Pay ₹99 Now)</option>
-            <option value="Cash">💵 Cash (Pay ₹99 at Store)</option>
-          </select>
-        </div>
-
-        <button class="order-btn" (click)="proceedAppointmentBooking()">
-          {{ appointment.paymentMode === 'Online Payment' ? 'Proceed to Pay ₹99 →' : 'Confirm Appointment (Pay Cash) ✓' }}
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN BODY -->
-  <div class="main-content">
-    <!-- LEFT SIDEBAR -->
-    <aside class="left-sidebar">
-      <h2 class="panel-title">Costumes & Customize</h2>
-
-      <div class="control-group">
-        <input type="text" [(ngModel)]="searchText" placeholder="Search dresses..." class="search-input">
-      </div>
-
-      <div class="control-group">
-        <label>Select Dress Type</label>
-        <select [(ngModel)]="selectedDress" (change)="onDressChange()">
-          <option value="">-- Choose Dress --</option>
-          <option *ngFor="let d of dressOptions" [value]="d">{{ d }}</option>
+      <div *ngIf="sizeMode === 'standard'">
+        <select [(ngModel)]="selectedStandardSize" (ngModelChange)="onStandardSizeChange()" class="input-box">
+          <option *ngFor="let s of currentSizeOptions" [value]="s.label">{{ s.label }}</option>
         </select>
       </div>
-
-      <div class="control-group">
-        <label>Select Cloth / Fabric</label>
-        <select [(ngModel)]="selectedCloth">
-          <option value="">-- Choose Cloth --</option>
-          <option *ngFor="let c of clothOptions" [value]="c">{{ c }}</option>
-        </select>
+ 
+      
+      <div *ngIf="sizeMode === 'custom'" class="measure-grid">
+        <div *ngIf="showBustField"><small>Bust (in)</small><input type="number" [(ngModel)]="measurements['bust']"></div>
+        <div><small>Waist (in)</small><input type="number" [(ngModel)]="measurements['waist']"></div>
+        <div *ngIf="showHipField"><small>Hip (in)</small><input type="number" [(ngModel)]="measurements['hip']"></div>
+        <div><small>Length (in)</small><input type="number" [(ngModel)]="measurements['length']"></div>
+      </div>
+      <!-- DYNAMIC SELECTED PARTS LIST -->
+      <div class="selected-parts-box">
+        <strong>Selected Parts:</strong>
+        <div *ngFor="let p of activePartKeys" class="part-line">
+          <span>{{ p }}:</span>
+          <span *ngIf="selectedOutfitParts[p]" class="chosen-chip">
+            {{ selectedOutfitParts[p].name }} (+₹{{ selectedOutfitParts[p].price }})
+            <button title="Deselect" (click)="deselectPart(p)">✕</button>
+          </span>
+          <span *ngIf="!selectedOutfitParts[p]" class="muted">Default</span>
+        </div>
       </div>
 
-      <div class="control-group">
-        <label>Select Colour</label>
-        <select [(ngModel)]="selectedColour">
-          <option value="">-- Choose Colour --</option>
-          <option *ngFor="let col of colourOptions" [value]="col">{{ col }}</option>
-        </select>
+      <!-- MANDATORY FABRIC ADVANCE -->
+      <div class="price-summary">
+        <div class="price-row">
+          <span>Mandatory Fabric Advance ({{ selectedFabric }}):</span>
+          <strong>₹{{ mandatoryFabricCost }}</strong>
+        </div>
+        <small class="policy-note">*Fabric cost is mandatory upfront before cutting.</small>
+        <div class="price-row total">
+          <span>Total Outfit Estimate:</span>
+          <strong>₹{{ totalCustomPrice }}</strong>
+        </div>
       </div>
 
-      <!-- DYNAMIC SIZE SECTION WITH SUB-HEADINGS -->
-      <div class="size-section" *ngIf="activeMeasurements.length > 0">
-        <h3>Size Measurements</h3>
-
-        <ng-container *ngFor="let field of activeMeasurements">
-          <h4 class="sub-measure-heading" *ngIf="field.section">{{ field.section }}</h4>
-
-          <div class="measurement-row">
-            <div class="guide-img-box">
-              <img [src]="field.iconUrl" [alt]="field.label">
-            </div>
-            <div class="measurement-input">
-              <label>{{ field.label }}</label>
-              <input
-                type="number"
-                step="0.01"
-                [(ngModel)]="measurements[field.key]"
-                [placeholder]="field.placeholder || '00'">
-            </div>
-          </div>
-        </ng-container>
-
-        <button class="order-btn" (click)="addCustomOrderToCart()">Add Custom Outfit to Cart 🛍️</button>
-      </div>
+      <button class="primary-btn full-width" (click)="saveCustomOutfitToCart()">
+        {{ editingCartIndex !== null ? '✅ Save Updated Outfit' : '🛒 Add Custom Outfit to Cart' }}
+      </button>
     </aside>
 
-    <!-- RIGHT SHOWCASE PANEL (2 Dresses per row) -->
-    <section class="right-gallery">
-      <div class="gallery-header">
-        <h3>Trending Boutique Designs ({{ filteredDresses.length }})</h3>
-      </div>
-
-      <div class="dress-grid">
-        <div class="dress-card" *ngFor="let item of filteredDresses">
-          <div class="img-container">
-            <img [src]="item.image" [alt]="item.name">
-            <span class="tag">{{ item.fabric }}</span>
-            <button class="wish-heart-btn" (click)="addToWishlist(item)" title="Add to Wishlist">❤️</button>
+    <!-- RIGHT PANEL -->
+    <main class="catalog-area">
+      <!-- MIX & MATCH STUDIO WITH TINY MAROON DOTS (9px, 1px WHITE BORDER) -->
+      <section class="hotspot-studio" *ngIf="studioMode === 'mixmatch'">
+        <div class="hotspot-left">
+          <!-- 3 Exact Outfit Modes -->
+          <div class="model-switch">
+            <button [class.active]="mixModelType === 'saree'" (click)="switchMixModel('saree')">
+              🥻 Saree
+            </button>
+            <button [class.active]="mixModelType === 'kurthi'" (click)="switchMixModel('kurthi')">
+              👘 Kurthi & Pant
+            </button>
+            <button [class.active]="mixModelType === 'halfsaree'" (click)="switchMixModel('halfsaree')">
+              💃 Half Saree
+            </button>
           </div>
-          <div class="card-info">
-            <h4>{{ item.name }}</h4>
-            <p class="meta">Type: {{ item.type }} | Color: {{ item.color }}</p>
-            <div class="card-bottom">
-              <span class="price">₹{{ item.price }}</span>
-              <div class="card-btns">
-                <button class="select-btn" (click)="quickSelectDress(item)">Customize</button>
-                <button class="bag-btn" (click)="addToCart(item)">🛍️ Add</button>
+
+          <div class="hotspot-visual">
+            <img
+              [src]="mixModelType === 'saree'
+                ? 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=500'
+                : mixModelType === 'kurthi'
+                ? 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=500'
+                : 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=500'"
+              alt="Outfit Model">
+
+            <!-- 1. SAREE BLOUSE: ONLY Front Neck, Back Neck, Sleeves (3 tiny dots) -->
+            <ng-container *ngIf="mixModelType === 'saree'">
+              <button class="tiny-maroon-dot" style="top: 24%; left: 48%;" title="Front Neck"
+                [class.active]="activeHotspot === 'Front'" (click)="selectHotspot('Front')"></button>
+              <button class="tiny-maroon-dot" style="top: 20%; left: 60%;" title="Back Neck"
+                [class.active]="activeHotspot === 'Back'" (click)="selectHotspot('Back')"></button>
+              <button class="tiny-maroon-dot" style="top: 36%; left: 30%;" title="Sleeves / Hand"
+                [class.active]="activeHotspot === 'Hand'" (click)="selectHotspot('Hand')"></button>
+            </ng-container>
+
+            <!-- 2. KURTHI WITH PANT: ONLY Front Neck, Back Neck, Sleeves, Bottom (4 tiny dots) -->
+            <ng-container *ngIf="mixModelType === 'kurthi'">
+              <button class="tiny-maroon-dot" style="top: 23%; left: 48%;" title="Front Neck"
+                [class.active]="activeHotspot === 'Front'" (click)="selectHotspot('Front')"></button>
+              <button class="tiny-maroon-dot" style="top: 19%; left: 60%;" title="Back Neck"
+                [class.active]="activeHotspot === 'Back'" (click)="selectHotspot('Back')"></button>
+              <button class="tiny-maroon-dot" style="top: 36%; left: 29%;" title="Sleeves / Hand"
+                [class.active]="activeHotspot === 'Hand'" (click)="selectHotspot('Hand')"></button>
+              <button class="tiny-maroon-dot" style="top: 74%; left: 49%;" title="Pant / Palazzo"
+                [class.active]="activeHotspot === 'Bottom'" (click)="selectHotspot('Bottom')"></button>
+            </ng-container>
+
+            <!-- 3. HALF SAREE: ONLY Blouse, Skirt, Chunni (3 tiny dots) -->
+            <ng-container *ngIf="mixModelType === 'halfsaree'">
+              <button class="tiny-maroon-dot" style="top: 27%; left: 49%;" title="Blouse"
+                [class.active]="activeHotspot === 'Blouse'" (click)="selectHotspot('Blouse')"></button>
+              <button class="tiny-maroon-dot" style="top: 66%; left: 50%;" title="Skirt"
+                [class.active]="activeHotspot === 'Skirt'" (click)="selectHotspot('Skirt')"></button>
+              <button class="tiny-maroon-dot" style="top: 34%; left: 63%;" title="Chunni / Voni"
+                [class.active]="activeHotspot === 'Chunni'" (click)="selectHotspot('Chunni')"></button>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="hotspot-picker">
+          <div class="picker-head">
+            <h3>Mix & Match — {{ activeHotspot }}</h3>
+            <input type="text" [(ngModel)]="partSearchQuery" placeholder="Search sleeves, neck, pant, blouse, skirt, chunni..." class="search-box">
+          </div>
+
+          <div class="mini-cards">
+            <div class="mini-card" *ngFor="let part of mixMatchParts">
+              <img [src]="part.image" [alt]="part.name" (click)="openProductDetail(part)">
+              <div class="mini-body">
+                <strong>{{ part.name }}</strong>
+                <div class="price-tag">+₹{{ part.price }}</div>
+                <div class="mini-actions">
+                  <button
+                    *ngIf="selectedOutfitParts[part.partType || activeHotspot]?.name !== part.name"
+                    class="add-part-btn"
+                    [disabled]="(part.stockStatus || '').includes('Out')"
+                    (click)="requestAddPart(part)">
+                    + Add
+                  </button>
+                  <button
+                    *ngIf="selectedOutfitParts[part.partType || activeHotspot]?.name === part.name"
+                    class="deselect-btn"
+                    (click)="deselectPart(part.partType || activeHotspot)">
+                    ✓ Added (Remove)
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- CATALOG BROWSER -->
+      <section class="browse-section">
+        <div class="browse-head">
+          <h3>Boutique Models & Designs</h3>
+          <input type="text" [(ngModel)]="searchQuery" placeholder="Search kurti, skirt, pant, sleeve..." class="search-box">
+        </div>
+
+        <div class="cards-grid">
+          <div class="dress-card" *ngFor="let item of filteredCatalog">
+            <div class="img-wrap" (click)="openProductDetail(item)">
+              <img [src]="item.image" [alt]="item.name">
+              <span class="photo-count">📷 {{ (item.gallery?.length || 4) }} Photos</span>
+              <span class="stock-flag" [class.low]="(item.stockStatus || '').includes('Low')" [class.out]="(item.stockStatus || '').includes('Out')">
+                {{ item.stockStatus || 'In Stock' }}
+              </span>
+            </div>
+            <div class="card-body">
+              <h4 (click)="openProductDetail(item)" style="cursor: pointer;">{{ item.name }}</h4>
+              <p class="meta">Cloth: {{ item.fabric }} • Colour: {{ item.color }}</p>
+              <p class="desc">{{ item.description }}</p>
+              <div class="card-bottom">
+                <strong>₹{{ item.price }}</strong>
+                <div style="display: flex; gap: 6px;">
+                  <button class="wish-btn" (click)="toggleWishlist(item)">
+                    {{ isWishlisted(item) ? '❤️' : '🤍' }}
+                  </button>
+                  <button
+                    *ngIf="selectedOutfitParts[item.partType || 'Front']?.name !== item.name"
+                    class="primary-btn"
+                    [disabled]="(item.stockStatus || '').includes('Out')"
+                    (click)="requestAddPart(item)">
+                    Select Design
+                  </button>
+                  <button
+                    *ngIf="selectedOutfitParts[item.partType || 'Front']?.name === item.name"
+                    class="deselect-btn"
+                    (click)="deselectPart(item.partType || 'Front')">
+                    Deselect ✕
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR (Home, Wishlist, Orders, Cart) -->
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="modal-backdrop" *ngIf="selectedProduct">
+    <div class="modal-box detail-modal">
+      <div class="modal-top">
+        <h3>{{ selectedProduct.name }}</h3>
+        <button class="close-x" (click)="closeProductDetail()">✕</button>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <img [src]="activeGalleryImg" class="main-preview" [alt]="selectedProduct.name">
+          <div class="thumb-row">
+            <img *ngFor="let pic of selectedProduct.gallery" [src]="pic" [class.active]="activeGalleryImg === pic" (click)="activeGalleryImg = pic">
+          </div>
+        </div>
+        <div>
+          <span class="stock-flag static">{{ selectedProduct.stockStatus || 'In Stock' }}</span>
+          <p class="meta" style="margin-top: 10px;"><strong>Type:</strong> {{ selectedProduct.type }}</p>
+          <p class="meta"><strong>Cloth:</strong> {{ selectedProduct.fabric }}</p>
+          <p class="meta"><strong>Colour:</strong> {{ selectedProduct.color }}</p>
+          <p class="desc">{{ selectedProduct.description }}</p>
+          <h3 style="color: #800d35;">₹{{ selectedProduct.price }}</h3>
+          <div style="display: flex; gap: 10px; margin-top: 14px;">
+            <button class="primary-btn" (click)="requestAddPart(selectedProduct); closeProductDetail()">+ Add to My Outfit</button>
+            <button class="logout-btn" style="border: 1px solid #800d35;" (click)="toggleWishlist(selectedProduct)">
+              {{ isWishlisted(selectedProduct) ? '❤️ Wishlisted' : '🤍 Wishlist' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="similar-section" *ngIf="similarProducts.length > 0">
+        <h4>Similar {{ selectedProduct.type }} Styles</h4>
+        <div class="similar-scroll">
+          <div class="sim-card" *ngFor="let sim of similarProducts" (click)="openProductDetail(sim)">
+            <img [src]="sim.image" [alt]="sim.name">
+            <div>
+              <strong>{{ sim.name }}</strong>
+              <div>₹{{ sim.price }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPLACE OR CANCEL MODAL -->
+  <div class="modal-backdrop" *ngIf="replacePrompt">
+    <div class="modal-box" style="max-width: 380px;">
+      <h3>Replace {{ replacePrompt.slot }} Design?</h3>
+      <p>
+        Replace <strong>{{ selectedOutfitParts[replacePrompt.slot]?.name }}</strong> with
+        <strong>{{ replacePrompt.newItem.name }}</strong>?
+      </p>
+      <div class="modal-actions">
+        <button class="logout-btn" style="border: 1px solid #800d35;" (click)="cancelReplacePart()">Cancel</button>
+        <button class="primary-btn" (click)="confirmReplacePart()">Replace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENT VISUAL CALENDAR APPOINTMENT MODAL -->
+  <div class="modal-backdrop" *ngIf="showApptModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3>📅 Book Designer Consultation (₹99)</h3>
+        <button class="close-x" (click)="showApptModal = false">✕</button>
+      </div>
+
+      <div class="cal-legend">
+        <span><i class="dot-blue"></i> Your Booked Date / Slot (Blue)</span>
+        <span><i class="dot-grey"></i> Past / Busy / Unavailable (Grey)</span>
+      </div>
+
+      <label>Consultation Type:</label>
+      <select [(ngModel)]="apptForm.type" class="input-box">
+        <option value="In-Store Measurement & Styling">In-Store Measurement & Styling</option>
+        <option value="Bridal / Lehenga Customization">Bridal / Lehenga Customization</option>
+        <option value="Video Call Design Consultation">Video Call Design Consultation</option>
+      </select>
+
+      <div class="visual-cal">
+        <div class="cal-header">
+          <button type="button" (click)="changeMonth(-1)">◀</button>
+          <strong>{{ monthYearLabel }}</strong>
+          <button type="button" (click)="changeMonth(1)">▶</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div class="cal-days">
+          <button
+            *ngFor="let c of calendarDays"
+            type="button"
+            class="cal-day"
+            [class.empty]="!c.dayNum"
+            [class.client-blue-circle]="isClientOwnBookedDate(c.dateStr)"
+            [class.grey-disabled]="c.dayNum && isDateGreyedOut(c.dateStr)"
+            [class.selected-day]="apptForm.date === c.dateStr && !isClientOwnBookedDate(c.dateStr)"
+            [disabled]="!c.dayNum || isPastDate(c.dateStr) || (isDateGreyedOut(c.dateStr) && !isClientOwnBookedDate(c.dateStr))"
+            (click)="selectCalendarDate(c.dateStr)">
+            {{ c.dayNum || '' }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="apptForm.date" style="margin-top: 10px;">
+        <label>Time Slots for <strong>{{ apptForm.date }}</strong>:</label>
+        <div class="slots-grid">
+          <button
+            *ngFor="let s of allTimeSlots"
+            type="button"
+            class="slot-btn"
+            [class.client-blue-text]="isClientOwnBookedSlot(apptForm.date, s.label)"
+            [class.booked]="isSlotGreyedOut(apptForm.date, s)"
+            [class.chosen]="apptForm.slot === s.label"
+            [disabled]="isSlotGreyedOut(apptForm.date, s) || isClientOwnBookedSlot(apptForm.date, s.label)"
+            (click)="apptForm.slot = s.label">
+            {{ s.label }}
+            <small *ngIf="isClientOwnBookedSlot(apptForm.date, s.label)"> (Booked)</small>
+          </button>
+        </div>
+      </div>
+
+      <label>Notes:</label>
+      <input type="text" [(ngModel)]="apptForm.notes" placeholder="Optional notes..." class="input-box">
+
+      <div class="modal-actions">
+        <button class="logout-btn" (click)="showApptModal = false">Close</button>
+        <button class="primary-btn" (click)="confirmAppointment()">Pay ₹99 & Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
-    <a routerLink="/home" routerLinkActive="active-nav" class="nav-item">
-      <span class="nav-icon">🏠</span>
-      <span>Home</span>
-    </a>
-    <a routerLink="/wishlist" routerLinkActive="active-nav" class="nav-item">
-      <span class="nav-icon">❤️</span>
-      <span>Wishlist ({{ wishlistCount }})</span>
-    </a>
-    <a routerLink="/orders" routerLinkActive="active-nav" class="nav-item">
-      <span class="nav-icon">📦</span>
-      <span>Orders</span>
-    </a>
-    <a routerLink="/cart" routerLinkActive="active-nav" class="nav-item">
-      <span class="nav-icon">🛍️</span>
-      <span>Cart ({{ cartCount }})</span>
-    </a>
+    <a routerLink="/home" class="active">🏠 Home</a>
+    <a routerLink="/wishlist">❤️ Wishlist ({{ wishlist.length }})</a>
+    <a routerLink="/cart">🛒 Cart ({{ cart.length }})</a>
+    <a routerLink="/orders">📦 Orders</a>
   </nav>
 </div>

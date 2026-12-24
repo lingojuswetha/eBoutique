@@ -1,0 +1,392 @@
+<div class="admin-layout">
+  <!-- TOP HEADER -->
+  <header class="admin-header">
+    <div class="brand">
+      <span class="logo">👗</span>
+      <div>
+        <h1>eBoutique Owner Portal</h1>
+        <small>Orders, Slot Control, Fabric Pricing, Catalog & Net Revenue</small>
+      </div>
+    </div>
+    <button class="switch-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <!-- LIVE SUMMARY CARDS -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">🪡 To Stitch / In Progress</span>
+      <h2>{{ stitchingCount }}</h2>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">🏪 Ready for Store Pickup</span>
+      <h2>{{ pickupReadyCount }}</h2>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">🚚 Out for Delivery / Transit</span>
+      <h2>{{ inTransitCount }}</h2>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">✅ Delivered / Picked Up</span>
+      <h2>{{ deliveredCount }}</h2>
+    </div>
+    <div class="stat-card danger">
+      <span class="stat-label">❌ Cancelled Orders</span>
+      <h2>{{ cancelledCount }}</h2>
+    </div>
+    <div class="stat-card highlight">
+      <span class="stat-label">💰 Collected Net Revenue</span>
+      <h2>₹{{ totalRevenue }}</h2>
+    </div>
+  </section>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="admin-tabs">
+    <button [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'">
+      📦 Orders & Cancellations ({{ orders.length }})
+    </button>
+    <button [class.active]="activeTab === 'appointments'" (click)="activeTab = 'appointments'">
+      📅 Appointments & Busy Slots ({{ appointments.length }})
+    </button>
+    <button [class.active]="activeTab === 'catalog'" (click)="activeTab = 'catalog'">
+      👗 Manage Dresses, Stock & Meters ({{ catalog.length }})
+    </button>
+    <button [class.active]="activeTab === 'payments'" (click)="activeTab = 'payments'">
+      💳 Payment & UPI Ledger
+    </button>
+  </nav>
+
+  <!-- TAB 1: ORDERS & DOUBLE CANCELLED DROPDOWN -->
+  <section class="panel" *ngIf="activeTab === 'orders'">
+    <div class="panel-top">
+      <h3>Customer Orders & Tailoring Pipeline</h3>
+      <div class="filter-group">
+        <select [(ngModel)]="orderFilter" class="filter-select">
+          <option value="ALL">All Orders ({{ orders.length }})</option>
+          <option value="STITCHING">To Stitch / Stitching In Progress</option>
+          <option value="Ready for Store Pickup">Ready for Store Pickup</option>
+          <option value="Out for Delivery">Out for Delivery</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Picked Up">Picked Up</option>
+          <option value="CANCELLED">Cancelled Orders ({{ cancelledCount }})</option>
+        </select>
+
+        <select *ngIf="orderFilter === 'CANCELLED'" [(ngModel)]="cancelledByFilter" class="filter-select sub-select">
+          <option value="ALL">All Cancelled Orders</option>
+          <option value="OWNER">Cancelled by Me (Boutique Owner)</option>
+          <option value="CUSTOMER">Cancelled by Customers</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="empty-msg" *ngIf="filteredOrders.length === 0">No orders found in this filter.</div>
+
+    <div class="admin-card" *ngFor="let order of filteredOrders">
+      <div class="card-row">
+        <div>
+          <h4>
+            Order #{{ order.orderId }} —
+            <span class="badge" [class.badge-red]="order.status === 'Cancelled'">{{ order.status }}</span>
+          </h4>
+          <p class="meta">Date: {{ order.orderDate }} | Delivery: <strong>{{ order.deliveryMode }}</strong> | Payment: <strong>{{ order.paymentMode }}</strong></p>
+          <p class="meta" *ngIf="order.address">Address: {{ order.address }}</p>
+
+          <!-- ₹99 Appointment Credit Approval Banner -->
+          <div class="credit-banner" *ngIf="order.viaAppointment && !order.apptCreditApproved && order.status !== 'Cancelled'">
+            <span>🎟️ Placed via Appointment ({{ order.appointmentRef }}) — Eligible for ₹99 fee adjustment</span>
+            <button class="primary-btn" style="padding: 4px 10px; font-size: 0.8rem;" (click)="approveApptCredit(order)">
+              Approve ₹99 Adjustment
+            </button>
+          </div>
+          <div class="credit-banner approved" *ngIf="order.apptCreditApproved">
+            ✅ ₹99 Appointment Fee Adjusted: ₹99 (Appt) + ₹{{ order.totalAmount }} (Balance) = ₹{{ order.originalAmount }} Total
+          </div>
+
+          <div class="cancel-banner" *ngIf="order.status === 'Cancelled'">
+            <strong>Cancelled By:</strong> {{ order.cancelledBy }} <br>
+            <strong>Reason:</strong> {{ order.cancelReason }}
+          </div>
+        </div>
+
+        <!-- Status Dropdown: Locked if Customer Cancelled -->
+        <div class="status-control" *ngIf="!isCustomerCancelledOrder(order)">
+          <label>Update Stage:</label>
+          <select [ngModel]="order.status" (ngModelChange)="updateOrderStatus(order, $event)">
+            <option *ngFor="let st of getStagesForOrder(order)" [value]="st">{{ st }}</option>
+          </select>
+
+          <!-- Owner-only Cash Received Confirmation for Store Pickup -->
+          <label *ngIf="isStorePickup(order) && order.status !== 'Cancelled'" style="display: block; margin-top: 8px; color: #1b5e20; font-weight: bold; cursor: pointer;">
+            <input type="checkbox" [checked]="order.storeCashReceived" (change)="toggleStoreCashReceived(order)">
+            ✅ Mark Cash Received
+          </label>
+        </div>
+
+        <div class="locked-tag" *ngIf="isCustomerCancelledOrder(order)">
+          🔒 Closed (Cancelled by Customer)
+        </div>
+      </div>
+
+      <!-- Track Order Route Stages Preview for Owner -->
+      <div *ngIf="order.status !== 'Cancelled'" style="margin: 8px 0;">
+        <button class="switch-btn" style="border: 1px solid #800d35; padding: 5px 10px; font-size: 0.8rem;" (click)="toggleAdminTrack(order.orderId)">
+          {{ expandedAdminTrack[order.orderId] ? '▲ Hide Route Stages' : '📍 Track Order Stages' }}
+        </button>
+        <div *ngIf="expandedAdminTrack[order.orderId]" style="margin-top: 8px; padding: 8px; background: white; border-radius: 6px; font-size: 0.8rem; color: #5c2a3a;">
+          <strong>Pipeline:</strong> {{ getStagesForOrder(order).slice(0, -1).join(' → ') }}
+        </div>
+      </div>
+
+      <div class="items-box">
+        <div class="order-item" *ngFor="let it of order.items">
+          <strong>{{ it.name }}</strong> (Cloth: {{ it.fabric }} • Colour: {{ it.color }}) — ₹{{ it.price }}
+          <div class="spec-text" *ngIf="it.customDetails">{{ it.customDetails }}</div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>Collected in Net Revenue: <strong>₹{{ getOrderCollectedRevenue(order) }}</strong> / Total Bill: ₹{{ order.totalAmount }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: APPOINTMENTS & VISUAL NEXT-SLOT BLOCKER -->
+  <section class="panel" *ngIf="activeTab === 'appointments'">
+    <div class="busy-box">
+      <h4>📅 Appointment Calendar & Next-Slot Blocker</h4>
+      <p class="meta">
+        <span style="color: #1565c0; font-weight: bold;">🔵 Blue Circle / Blue Text:</span> Booked by Customers &nbsp;|&nbsp;
+        <span style="color: #757575; font-weight: bold;">⚪ Grey:</span> Past (Closed) or Blocked by You
+      </p>
+
+      <div class="admin-cal-wrap">
+        <div class="visual-cal" style="max-width: 340px;">
+          <div class="cal-header">
+            <button type="button" (click)="changeAdminMonth(-1)">◀</button>
+            <strong>{{ adminMonthLabel }}</strong>
+            <button type="button" (click)="changeAdminMonth(1)">▶</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div class="cal-days">
+            <button
+              *ngFor="let c of adminCalDays"
+              type="button"
+              class="cal-day"
+              [class.empty]="!c.dayNum"
+              [class.booked-blue-circle]="isDateCustomerBooked(c.dateStr)"
+              [class.grey-slot]="c.dayNum && isDateFullyGreyedAdmin(c.dateStr)"
+              [class.selected-day]="selectedAdminDate === c.dateStr && !isDateCustomerBooked(c.dateStr)"
+              [disabled]="!c.dayNum || isAdminPastDate(c.dateStr)"
+              (click)="selectAdminCalDate(c.dateStr)">
+              {{ c.dayNum || '' }}
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="selectedAdminDate" style="flex: 1; min-width: 260px;">
+          <h4>Slots for {{ selectedAdminDate }} (Tap an upcoming slot to Block/Unblock in Grey):</h4>
+          <div class="slots-grid">
+            <button
+              *ngFor="let s of allTimeSlots"
+              type="button"
+              class="slot-btn"
+              [class.booked-blue-text]="isSlotCustomerBooked(selectedAdminDate, s.label)"
+              [class.grey-slot]="isAdminPastOrCurrentSlot(selectedAdminDate, s) || isAdminBlockedSlot(selectedAdminDate, s.label)"
+              [disabled]="isAdminPastOrCurrentSlot(selectedAdminDate, s) || isSlotCustomerBooked(selectedAdminDate, s.label)"
+              (click)="toggleBlockNextSlot(s)">
+              {{ s.label }}
+              <small *ngIf="isSlotCustomerBooked(selectedAdminDate, s.label)"> (Booked)</small>
+              <small *ngIf="isAdminBlockedSlot(selectedAdminDate, s.label)"> (Blocked - Tap to Open)</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-top" style="margin-top: 20px;">
+      <h3>Customer Appointments</h3>
+      <select [(ngModel)]="apptFilter" class="filter-select">
+        <option value="ALL">All Appointments ({{ appointments.length }})</option>
+        <option value="READY">Ready / Upcoming Appointments</option>
+        <option value="COMPLETED">Completed Appointments</option>
+        <option value="CANCELLED">Cancelled Appointments</option>
+      </select>
+    </div>
+
+    <div class="empty-msg" *ngIf="filteredAppointments.length === 0">No appointments in this category.</div>
+
+    <div class="admin-card" *ngFor="let appt of filteredAppointments">
+      <div class="card-row">
+        <div>
+          <h4>{{ appt.apptId }} — {{ appt.type }} <span class="badge">{{ appt.status }}</span></h4>
+          <p class="meta">Customer: <strong>{{ appt.customerName || 'Customer' }}</strong></p>
+          <p class="meta">Date: <strong>{{ appt.date }}</strong> | Time Slot: <strong>{{ appt.slot }}</strong></p>
+          <p class="meta">Payment: <strong>₹{{ appt.fee }}</strong> via <strong>{{ appt.paymentMode }}</strong> ({{ appt.paymentStatus || 'Paid' }})</p>
+          <p class="meta">Notes: {{ appt.notes || 'None' }}</p>
+
+          <div class="cancel-banner" *ngIf="(appt.status || '').toLowerCase().includes('cancel')">
+            <strong>Cancellation Reason:</strong> {{ appt.cancelReason || 'Cancelled' }}
+          </div>
+        </div>
+
+        <!-- Locked if Customer Cancelled -->
+        <div class="status-control" *ngIf="!isCustomerCancelledAppt(appt)">
+          <label>Update Appointment:</label>
+          <select [ngModel]="appt.status" (ngModelChange)="updateApptStatus(appt, $event)">
+            <option value="Upcoming ✅">Ready / Upcoming ✅</option>
+            <option value="Consultation Done (Order Confirmed - ₹99 Adjusted)">Completed - Order Confirmed (₹99 Adjusted)</option>
+            <option value="Completed - No Order (₹49 Refunded)">Completed - No Order (₹49 Refunded)</option>
+            <option value="Cancelled by Owner">Cancel Appointment</option>
+          </select>
+        </div>
+
+        <div class="locked-tag" *ngIf="isCustomerCancelledAppt(appt)">
+          🔒 Closed (Cancelled by Customer)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CATALOG PHOTO UPLOAD + STOCK + HIDDEN FABRIC METERS -->
+  <section class="panel" *ngIf="activeTab === 'catalog'">
+    <details class="config-box">
+      <summary>⚙️ Configure Fabric Rates (₹/meter) & Hidden Cloth Meters per Dress (Owner Only)</summary>
+      <div class="config-grid">
+        <div>
+          <h4>Fabric Price per Meter (Visible to Customer)</h4>
+          <div class="mini-row" *ngFor="let f of fabricKeys">
+            <span>{{ f }}:</span>
+            <input type="number" [(ngModel)]="fabricRates[f]"> ₹/m
+          </div>
+        </div>
+        <div>
+          <h4>Cloth Required per Dress (Hidden from Customer)</h4>
+          <div class="mini-row" *ngFor="let d of dressKeys">
+            <span>{{ d }}:</span>
+            <input type="number" step="0.25" [(ngModel)]="dressMeters[d]"> meters
+          </div>
+        </div>
+      </div>
+      <button class="primary-btn" style="margin-top: 12px;" (click)="saveRatesAndMeters()">Save Fabric Rates & Meter Rules</button>
+    </details>
+
+    <h3 style="margin-top: 20px;">Add New Dress / Design (with Photo Upload)</h3>
+    <div class="add-form-grid">
+      <input type="text" [(ngModel)]="newDesign.name" placeholder="Design Name (e.g. Boat Neck Blouse)">
+      <select [(ngModel)]="newDesign.category">
+        <option value="Kurti Designs">Kurti Designs</option>
+        <option value="Blouse Designs">Blouse Designs</option>
+        <option value="Lehenga & Gowns">Lehenga & Gowns</option>
+        <option value="Front Neck Designs">Front Neck Designs</option>
+        <option value="Back Neck Designs">Back Neck Designs</option>
+        <option value="Hand Designs">Hand Designs</option>
+        <option value="Bottom Designs">Bottom Designs</option>
+        <option value="Skirt Designs">Skirt Designs</option>
+        <option value="Chunni Designs">Chunni Designs</option>
+      </select>
+      <select [(ngModel)]="newDesign.type">
+        <option *ngFor="let d of dressKeys" [value]="d">{{ d }}</option>
+      </select>
+      <select [(ngModel)]="newDesign.fabric">
+        <option *ngFor="let f of fabricKeys" [value]="f">Cloth: {{ f }}</option>
+      </select>
+      <input type="text" [(ngModel)]="newDesign.color" placeholder="Colour (e.g. Rani Pink, Gold)">
+      <input type="number" [(ngModel)]="newDesign.price" placeholder="Stitching / Base Price (₹)">
+      <select [(ngModel)]="newDesign.stockStatus">
+        <option *ngFor="let st of stockOptions" [value]="st">{{ st }}</option>
+      </select>
+      <input type="text" [(ngModel)]="newDesign.customTag" placeholder="Custom Badge (e.g. Low Stock / Trending)">
+
+      <div class="file-upload-box full-span">
+        <label><strong>Upload Dress Photo from Laptop:</strong></label>
+        <input type="file" accept="image/*" (change)="onImageSelected($event)">
+        <span style="font-size: 0.8rem; color: #666;">OR paste image URL:</span>
+        <input type="text" [(ngModel)]="newDesign.image" placeholder="Image URL">
+      </div>
+
+      <input type="text" [(ngModel)]="newDesign.description" placeholder="Description (e.g. Long kurti with designer embroidery)" class="full-span">
+      <button class="primary-btn full-span" (click)="addDesignItem()">+ Add to Boutique Catalog</button>
+    </div>
+
+    <h3 style="margin-top: 24px;">Manage Existing Models & Stock ({{ catalog.length }})</h3>
+    <div class="catalog-grid">
+      <div class="cat-card" *ngFor="let item of catalog; let i = index">
+        <img [src]="item.image" [alt]="item.name">
+        <div class="cat-info">
+          <div class="tag-row">
+            <span class="cat-tag">{{ item.type || item.category }}</span>
+            <span class="stock-pill"
+              [class.low]="(item.stockStatus || '').includes('Low')"
+              [class.out]="(item.stockStatus || '').includes('Out')">
+              {{ item.stockStatus || 'In Stock' }}
+            </span>
+          </div>
+          <h4>{{ item.name }}</h4>
+          <p class="meta"><strong>Cloth:</strong> {{ item.fabric }} | <strong>Colour:</strong> {{ item.color || 'Custom' }}</p>
+          <p class="meta">{{ item.description }}</p>
+          <p><strong>Base Price: ₹{{ item.price }}</strong></p>
+
+          <div class="inline-edit">
+            <label>Change Photo:</label>
+            <input type="file" accept="image/*" (change)="onImageSelected($event, item)">
+
+            <label>Stock / Display Status:</label>
+            <select [(ngModel)]="item.stockStatus" (ngModelChange)="updateCatalogItem(item)">
+              <option *ngFor="let st of stockOptions" [value]="st">{{ st }}</option>
+            </select>
+
+            <label>Custom Label:</label>
+            <input type="text" [(ngModel)]="item.customTag" (blur)="updateCatalogItem(item)" placeholder="e.g. Only 2 meters left">
+          </div>
+
+          <button class="del-btn" (click)="removeDesignItem(i)">🗑️ Remove Model</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PAYMENT & UPI LEDGER -->
+  <section class="panel" *ngIf="activeTab === 'payments'">
+    <div class="panel-top">
+      <h3>Customer Payment & UPI Transaction History</h3>
+      <select [(ngModel)]="paymentFilter" class="filter-select">
+        <option value="ALL">All Payments ({{ paymentLedger.length }})</option>
+        <option value="ONLINE">All Online Payments</option>
+        <option value="UPI">UPI Payments Only</option>
+        <option value="CASH">Cash / COD Payments</option>
+      </select>
+    </div>
+
+    <div class="empty-msg" *ngIf="paymentLedger.length === 0">No transactions found.</div>
+
+    <table class="pay-table" *ngIf="paymentLedger.length > 0">
+      <thead>
+        <tr>
+          <th>Ref ID</th>
+          <th>Customer</th>
+          <th>Service / Order</th>
+          <th>Date & Time</th>
+          <th>Payment Mode</th>
+          <th>UPI / Reference</th>
+          <th>Collected</th>
+          <th>Total Bill</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of paymentLedger">
+          <td><strong>{{ p.refId }}</strong></td>
+          <td>{{ p.customerName }}</td>
+          <td>{{ p.category }}</td>
+          <td>{{ p.date }}</td>
+          <td>{{ p.paymentMode }}</td>
+          <td><code>{{ p.upiId }}</code></td>
+          <td><strong>₹{{ p.amount }}</strong></td>
+          <td>₹{{ p.totalBill }}</td>
+          <td>{{ p.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>

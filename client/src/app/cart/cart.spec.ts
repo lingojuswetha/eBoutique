@@ -1,21 +1,51 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Cart } from './cart';
+import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 
-describe('Cart', () => {
-  let component: Cart;
-  let fixture: ComponentFixture<Cart>;
+@Component({
+  selector: 'app-cart',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './cart.html',
+  styleUrl: './cart.css'
+})
+export class Cart implements OnInit {
+  cartItems: any[] = [];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Cart],
-    }).compileComponents();
+  constructor(
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
-    fixture = TestBed.createComponent(Cart);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
+  ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.cartItems = JSON.parse(localStorage.getItem('eboutiqueCart') || '[]');
+    }
+  }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+  get totalAmount(): number {
+    return this.cartItems.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+  }
+
+  get mandatoryFabricAdvanceTotal(): number {
+    return this.cartItems.reduce((sum, item) => sum + (Number(item.fabricAdvance) || 0), 0);
+  }
+
+  editItem(index: number) {
+    localStorage.setItem(
+      'eboutiqueEditCartItem',
+      JSON.stringify({ index, item: this.cartItems[index] })
+    );
+    this.router.navigate(['/home']);
+  }
+
+  removeItem(index: number) {
+    this.cartItems.splice(index, 1);
+    localStorage.setItem('eboutiqueCart', JSON.stringify(this.cartItems));
+  }
+
+  proceedToPayment() {
+    if (this.cartItems.length === 0) return;
+    this.router.navigate(['/payment']);
+  }
+}

@@ -8,6 +8,7 @@ import { Wishlist } from './wishlist/wishlist';
 import { Orders } from './orders/orders';
 import { Cart } from './cart/cart';
 import { Payment } from './payment/payment';
+import { Admin } from './admin/admin';
 
 export const routes: Routes = [
   { path: '', component: Landing },
@@ -19,5 +20,6 @@ export const routes: Routes = [
   { path: 'orders', component: Orders },
   { path: 'cart', component: Cart },
   { path: 'payment', component: Payment },
+  { path: 'admin', component: Admin },
   { path: '**', redirectTo: '' }
 ];

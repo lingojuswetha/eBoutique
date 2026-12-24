@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -19,51 +20,44 @@ export class Login {
   message = '';
   isError = false;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private http: HttpClient) {}
 
   loginUser() {
-    const savedData = localStorage.getItem('eboutiqueUser');
-
-    // Check against newly registered user on current port
-    if (savedData) {
-      const registeredUser = JSON.parse(savedData);
-      const isUserMatch =
-        registeredUser.email === this.user.email ||
-        registeredUser.phone === this.user.email;
-
-      if (!isUserMatch) {
-        this.isError = true;
-        this.message = 'User not found! Please Register first.';
-        return;
-      }
-
-      if (registeredUser.password !== this.user.password) {
-        this.isError = true;
-        this.message = 'Wrong password! Please enter correct password.';
-        return;
-      }
-
-      this.isError = false;
-      localStorage.setItem('currentUserName', registeredUser.fullName);
-      this.message = 'Login successful! Opening Home Page...';
-
-      setTimeout(() => {
-        this.router.navigate(['/home']);
-      }, 1500);
+    if (!this.user.email || !this.user.password) {
+      this.isError = true;
+      this.message = 'Please enter your email/phone and password.';
       return;
     }
 
-    // Default Demo Account if user hasn't registered on this port yet
-    if (this.user.email === 'swetha@gmail.com' && this.user.password === '123456') {
-      this.isError = false;
-      localStorage.setItem('currentUserName', 'Swetha');
-      this.message = 'Login successful! Opening Home Page...';
-      setTimeout(() => {
-        this.router.navigate(['/home']);
-      }, 1500);
-    } else {
-      this.isError = true;
-      this.message = 'No account found on this port! Please click "Register Here" first.';
-    }
+    const payload = {
+      identifier: this.user.email.trim(),
+      password: this.user.password
+    };
+
+    this.http.post<any>('http://127.0.0.1:5000/api/login', payload).subscribe({
+      next: (res) => {
+        const loggedUser = res.user;
+        this.isError = false;
+        localStorage.setItem('currentUserName', loggedUser.full_name);
+        localStorage.setItem('currentUserRole', loggedUser.role);
+        localStorage.setItem('currentUser', JSON.stringify(loggedUser));
+
+        if (loggedUser.role === 'admin') {
+          this.message = `Welcome ${loggedUser.full_name}! Opening Admin Dashboard...`;
+          setTimeout(() => {
+            this.router.navigate(['/admin']);
+          }, 1000);
+        } else {
+          this.message = 'Login successful! Opening Home Page...';
+          setTimeout(() => {
+            this.router.navigate(['/home']);
+          }, 1200);
+        }
+      },
+      error: (err) => {
+        this.isError = true;
+        this.message = err.error?.error || 'Invalid email/phone or password.';
+      }
+    });
   }
 }

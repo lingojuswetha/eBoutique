@@ -1,149 +1,39 @@
-<div class="sub-page">
-  <header class="top-header">
-    <div class="logo-badge">👗</div>
-    <h1>Shopping Bag & Checkout 🛍️</h1>
-    <a routerLink="/home" class="back-btn">← Back to Studio</a>
+<div class="cart-page">
+  <header class="top-bar">
+    <span class="logo">👗 eBoutique Cart</span>
   </header>
 
-  <div class="content-box">
-    <p *ngIf="cartItems.length === 0" class="empty-msg">Your shopping bag is empty!</p>
+  <div class="container">
+    <div class="empty-card" *ngIf="cartItems.length === 0">
+      <p>Your boutique cart is empty.</p>
+      <a routerLink="/home" class="primary-btn">Design an Outfit</a>
+    </div>
 
-    <div *ngIf="cartItems.length > 0">
-      <!-- CART ITEMS LIST -->
-      <h2 class="section-title">Selected Outfits ({{ cartItems.length }})</h2>
-      <div class="cart-row" *ngFor="let item of cartItems; let i = index">
-        <img [src]="item.image" [alt]="item.name">
-        <div class="cart-info">
-          <h3>{{ item.name }}</h3>
-          <p>Fabric: {{ item.fabric }} | Color: {{ item.color }}</p>
-          <small *ngIf="item.customDetails">Measurements: {{ item.customDetails }}</small>
-        </div>
-        <div class="cart-price">₹{{ item.price }}</div>
-        <div class="item-actions">
-          <button class="btn-wish" (click)="moveToWishlist(i)">Move to Wishlist ❤️</button>
-          <button class="btn-remove" (click)="removeFromCart(i)">Remove ✕</button>
-        </div>
+    <div class="cart-card" *ngFor="let item of cartItems; let i = index">
+      <div>
+        <h4>{{ item.name }}</h4>
+        <p class="meta">Cloth: {{ item.fabric }} • Colour: {{ item.color }}</p>
+        <p class="details" *ngIf="item.customDetails">{{ item.customDetails }}</p>
+        <strong>₹{{ item.price }}</strong>
       </div>
-
-      <!-- DELIVERY & ADDRESS SECTION -->
-      <div class="checkout-card">
-        <h2 class="section-title">1. Choose Delivery Option</h2>
-        <div class="radio-group">
-          <label class="radio-box" [class.selected]="deliveryType === 'Home Delivery'">
-            <input type="radio" name="deliveryType" value="Home Delivery" [(ngModel)]="deliveryType">
-            🚚 Home Delivery
-          </label>
-          <label class="radio-box" [class.selected]="deliveryType === 'Store Pickup'">
-            <input type="radio" name="deliveryType" value="Store Pickup" [(ngModel)]="deliveryType">
-            🏪 Store Pickup
-          </label>
-        </div>
-
-        <div class="expected-box">
-          📅 <strong>Expected {{ deliveryType === 'Home Delivery' ? 'Delivery' : 'Store Pickup' }} Date:</strong>
-          <span>{{ expectedDate }}</span>
-        </div>
-
-        <!-- STORE PICKUP INFO -->
-        <div class="store-info" *ngIf="deliveryType === 'Store Pickup'">
-          <p><strong>Boutique Address:</strong> eBoutique Studio, Banjara Hills, Road No. 12, Hyderabad.</p>
-          <p><small>Please bring your Order ID while picking up your stitched outfit.</small></p>
-        </div>
-
-        <!-- HOME DELIVERY FULL ADDRESS FORM -->
-        <div class="address-form" *ngIf="deliveryType === 'Home Delivery'">
-          <h3>Delivery Address Details</h3>
-          <div class="form-grid">
-            <div class="field">
-              <label>Full Name *</label>
-              <input type="text" [(ngModel)]="address.fullName" placeholder="Receiver's full name">
-            </div>
-            <div class="field">
-              <label>Phone Number *</label>
-              <input type="tel" [(ngModel)]="address.phone" maxlength="10" placeholder="10-digit mobile number">
-            </div>
-            <div class="field">
-              <label>Alternative Phone Number</label>
-              <input type="tel" [(ngModel)]="address.altPhone" maxlength="10" placeholder="Optional backup number">
-            </div>
-            <div class="field">
-              <label>State / Union Territory *</label>
-              <select [(ngModel)]="address.state">
-                <option value="">-- Select State --</option>
-                <option *ngFor="let st of indianStates" [value]="st">{{ st }}</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>District *</label>
-              <input type="text" [(ngModel)]="address.district" placeholder="Enter district">
-            </div>
-            <div class="field">
-              <label>Mandal / Tehsil *</label>
-              <input type="text" [(ngModel)]="address.mandal" placeholder="Enter mandal">
-            </div>
-            <div class="field">
-              <label>Village / Town / City *</label>
-              <input type="text" [(ngModel)]="address.village" placeholder="Enter village or city">
-            </div>
-            <div class="field">
-              <label>PIN Code *</label>
-              <input type="text" [(ngModel)]="address.pincode" maxlength="6" placeholder="6-digit PIN code">
-            </div>
-            <div class="field">
-              <label>House No. / Flat No. *</label>
-              <input type="text" [(ngModel)]="address.houseNo" placeholder="e.g. H.No 4-12/A">
-            </div>
-            <div class="field">
-              <label>Apartment / Building Name</label>
-              <input type="text" [(ngModel)]="address.apartment" placeholder="Apartment or colony name">
-            </div>
-            <div class="field">
-              <label>Street / Road Name *</label>
-              <input type="text" [(ngModel)]="address.street" placeholder="Street name">
-            </div>
-            <div class="field">
-              <label>Landmark *</label>
-              <input type="text" [(ngModel)]="address.landmark" placeholder="Near temple, school, etc.">
-            </div>
-          </div>
-        </div>
-
-        <!-- PAYMENT MODE SELECTION (FOR BOTH HOME DELIVERY & STORE PICKUP) -->
-        <h2 class="section-title" style="margin-top: 25px;">2. Select Payment Mode</h2>
-        <div class="radio-group">
-          <label class="radio-box" [class.selected]="paymentMode === 'Cash on Delivery'">
-            <input type="radio" name="paymentMode" value="Cash on Delivery" [(ngModel)]="paymentMode">
-            💵 Cash on Delivery / Pay at Store
-          </label>
-          <label class="radio-box" [class.selected]="paymentMode === 'Online Payment'">
-            <input type="radio" name="paymentMode" value="Online Payment" [(ngModel)]="paymentMode">
-            💳 Online Payment (UPI / Card / NetBanking)
-          </label>
-        </div>
-
-        <p class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</p>
-
-        <!-- TOTAL & PROCEED BUTTON -->
-        <div class="checkout-bar">
-          <div>
-            <p *ngIf="hasAppointmentCredit" style="color: #2e7d32; font-weight: bold; font-size: 14px;">
-              🎉 Appointment Fee Adjusted: -₹99 (ID: {{ creditedApptId }})
-            </p>
-            <p class="muted">Total Payable Amount</p>
-            <h3>₹{{ totalAmount }}</h3>
-          </div>
-          <button class="btn-primary large" (click)="proceedCheckout()">
-            {{ paymentMode === 'Online Payment' ? 'Proceed to Online Payment →' : 'Place Order Now 📦' }}
-          </button>
-        </div>
+      <div class="cart-actions">
+        <button class="edit-btn" (click)="editItem(i)">✏️ Edit Design</button>
+        <button class="del-btn" (click)="removeItem(i)">Remove</button>
       </div>
+    </div>
+
+    <div class="summary-card" *ngIf="cartItems.length > 0">
+      <p>Mandatory Fabric Advance: <strong>₹{{ mandatoryFabricAdvanceTotal }}</strong></p>
+      <h3>Total Amount: ₹{{ totalAmount }}</h3>
+      <button class="primary-btn" (click)="proceedToPayment()">Proceed to Payment</button>
     </div>
   </div>
 
+  <!-- PRESERVED BOTTOM NAVIGATION BAR -->
   <nav class="bottom-nav">
-    <a routerLink="/home" class="nav-item"><span>🏠</span><span>Home</span></a>
-    <a routerLink="/wishlist" class="nav-item"><span>❤️</span><span>Wishlist</span></a>
-    <a routerLink="/orders" class="nav-item"><span>📦</span><span>Orders</span></a>
-    <a routerLink="/cart" class="nav-item active"><span>🛍️</span><span>Cart</span></a>
+    <a routerLink="/home">🏠 Home</a>
+    <a routerLink="/wishlist">❤️ Wishlist</a>
+    <a routerLink="/cart" class="active">🛒 Cart ({{ cartItems.length }})</a>
+    <a routerLink="/orders">📦 Orders</a>
   </nav>
 </div>
