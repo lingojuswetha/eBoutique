@@ -2,12 +2,26 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 import mysql.connector
 from controller.catalog_controller import catalog_bp
+from controller.appointment_controller import appointment_bp
+from controller.order_controller import order_bp
+from controller.order_item_controller import order_item_bp
+from controller.wishlist_controller import wishlist_bp
+from controller.blocked_slot_controller import blocked_slot_bp
+from controller.dress_meter_rule_controller import dress_meter_rule_bp
+from controller.fabric_rate_controller import fabric_rate_bp
 
 app = Flask(__name__)
 CORS(app)
 
 # Register Catalog blueprint (uses catalog_items table)
 app.register_blueprint(catalog_bp)
+app.register_blueprint(appointment_bp)
+app.register_blueprint(order_bp)
+app.register_blueprint(order_item_bp)
+app.register_blueprint(wishlist_bp)
+app.register_blueprint(blocked_slot_bp)
+app.register_blueprint(dress_meter_rule_bp)
+app.register_blueprint(fabric_rate_bp)
 
 
 def get_db_connection():
@@ -103,45 +117,6 @@ def get_users():
         cursor.close()
         conn.close()
         return jsonify(users), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-
-# ---------------- APPOINTMENTS ROUTES ----------------
-@app.route('/api/appointments', methods=['GET'])
-def get_appointments():
-    try:
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM appointments ORDER BY id DESC")
-        appointments = cursor.fetchall()
-        cursor.close()
-        conn.close()
-        return jsonify(appointments), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-
-@app.route('/api/appointments', methods=['POST'])
-def book_appointment():
-    data = request.get_json()
-    try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        cursor.execute(
-            """INSERT INTO appointments (appt_id, customer_name, appt_type, appt_date, slot, notes, fee, payment_mode, payment_status, status)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
-            (
-                data.get('apptId'), data.get('customerName'), data.get('type'),
-                data.get('date'), data.get('slot'), data.get('notes'),
-                data.get('fee', 99), data.get('paymentMode'),
-                data.get('paymentStatus', 'Paid ₹99'), data.get('status', 'Upcoming')
-            )
-        )
-        conn.commit()
-        cursor.close()
-        conn.close()
-        return jsonify({"message": "Appointment booked!"}), 201
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
