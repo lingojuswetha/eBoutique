@@ -1,0 +1,18 @@
+# Database config & secrets
+server/config/config.py
+.env
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Angular / Node
+client/node_modules/
+node_modules/
+dist/
+.angular/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
